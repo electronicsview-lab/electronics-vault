@@ -1,0 +1,29 @@
+LTspice 26.1.1 for Windows
+Circuit: D:\reel\github-repo\02-diode-vs-pmosfet\ltspice\reverse_polarity_compare.cir
+Start Time: Thu Dec 31 14:54:41 2026
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.350 seconds.
+Total iterations: 2084
+
+Files loaded:
+D:\reel\github-repo\02-diode-vs-pmosfet\ltspice\reverse_polarity_compare.cir
+
+vdrop_si: AVG(V(vin_p)-V(out_si))=0.905434608459 FROM 0.0005 TO 0.001
+ploss_si: AVG(V(vin_p)-V(out_si))*I(Iload_si)=1.81086921692 FROM 0.0005 TO 0.001
+vdrop_sch: AVG(V(vin_p)-V(out_sch))=0.414571762085 FROM 0.0005 TO 0.001
+ploss_sch: AVG(V(vin_p)-V(out_sch))*I(Iload_sch)=0.82914352417 FROM 0.0005 TO 0.001
+vdrop_mos: AVG(V(vin_p)-V(out_mos))=0.0310974121094 FROM 0.0005 TO 0.001
+ploss_mos: AVG(V(vin_p)-V(out_mos))*I(Iload_mos)=0.0621948242188 FROM 0.0005 TO 0.001
+rds_eff_mohm: 1000*Vdrop_mos/2.0=15.5487060547
+vgs_12v: AVG(V(gate_p)-V(out_mos))=-11.7941432297 FROM 0.0005 TO 0.001
+irev_si: AVG(V(out_si_r)/6.0)=-3.00120011805e-08 FROM 0.0005 TO 0.001
+irev_sch: AVG(V(out_sch_r)/6.0)=-2.50000108887e-05 FROM 0.0005 TO 0.001
+irev_mos: AVG(V(out_mos_r)/6.0)=-1.00239994083e-08 FROM 0.0005 TO 0.001
+vrev_mos: AVG(V(out_mos_r))=-6.01439964499e-08 FROM 0.0005 TO 0.001
+vgs_24v_clamped: AVG(V(gate24)-V(out24))=-11.9037923813 FROM 0.0005 TO 0.001
+i_zener_24v: AVG(I(Dz24))=-0.000120652053738 FROM 0.0005 TO 0.001

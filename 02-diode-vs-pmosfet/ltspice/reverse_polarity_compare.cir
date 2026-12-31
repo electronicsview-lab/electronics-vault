@@ -1,0 +1,83 @@
+* Project 02 - Reverse Polarity Protection: Silicon Diode vs Schottky vs P-MOSFET
+* Test: Normal (+12V), Reversed (-12V), and +24V Zener Gate-Clamp Check @ 2A Load
+* Status: SIMULATED ONLY (not bench-tested)
+
+* --- Generic realistic device models (runs on any LTspice install) ---
+* Silicon 3A rectifier (1N5408-class: ~0.85V @ 2A)
+.model D_SI D(Is=3e-8 Rs=0.045 N=1.75 BV=1000 IBV=10u)
+* Schottky 3A rectifier (MBRS360 / 1N5822-class: ~0.48V @ 2A)
+.model D_SCH D(Is=2.5e-5 Rs=0.035 N=1.18 BV=60 IBV=1m)
+* 12V Zener clamp (1N4742A / BZX84C12-class)
+.model D_Z12 D(Is=1e-14 Rs=1.0 BV=12.0 IBV=5m)
+* Power P-MOSFET (~15mOhm class Rds(on) at Vgs=-10V, Vth=-2.0V, -30V Vds, +/-20V Vgs max)
+.model PMOS_15M VDMOS(pchan Vto=-2.0 Kp=40 Rd=0.0065 Rs=0.0065 Rg=2.0 Is=1e-8 N=1.4 Rb=0.03 Vds=-30)
+
+* =========================================================================
+* 1. NORMAL POLARITY (+12V input, constant 2.0A load on each branch)
+* =========================================================================
+Vin_pos vin_p 0 12.0
+
+* Branch A: Silicon 3A diode
+D1 vin_p out_si D_SI
+Iload_si out_si 0 2.0
+
+* Branch B: Schottky 3A diode (MBRS360 / 1N5822 class)
+D2 vin_p out_sch D_SCH
+Iload_sch out_sch 0 2.0
+
+* Branch C: High-Side P-MOSFET (DRAIN = VIN, SOURCE = LOAD, GATE = GND via 100k)
+* Body diode points Drain -> Source (from VIN toward LOAD)
+M1 vin_p gate_p out_mos out_mos PMOS_15M
+Rgate_p gate_p 0 100k
+Dz_p gate_p out_mos D_Z12
+Iload_mos out_mos 0 2.0
+
+* =========================================================================
+* 2. REVERSED POLARITY (-12V fault input, 6 Ohm resistive load)
+* =========================================================================
+Vin_rev vin_r 0 -12.0
+
+* Branch A (rev): Silicon diode
+D1_r vin_r out_si_r D_SI
+Rload_si_r out_si_r 0 6.0
+
+* Branch B (rev): Schottky diode
+D2_r vin_r out_sch_r D_SCH
+Rload_sch_r out_sch_r 0 6.0
+
+* Branch C (rev): P-MOSFET + Zener clamp
+M1_r vin_r gate_r out_mos_r out_mos_r PMOS_15M
+Rgate_r gate_r 0 100k
+Dz_r gate_r out_mos_r D_Z12
+Rload_mos_r out_mos_r 0 6.0
+
+* =========================================================================
+* 3. +24V INPUT WITH 12V ZENER GATE CLAMP CHECK
+* =========================================================================
+Vin_24 vin24 0 24.0
+M24 vin24 gate24 out24 out24 PMOS_15M
+Rgate24 gate24 0 100k
+Dz24 gate24 out24 D_Z12
+Rload24 out24 0 12.0
+
+* Short transient to capture steady-state operating values cleanly
+.tran 0 1m 0.5m 1u
+
+* --- Exact Measurements ---
+.meas TRAN Vdrop_si   AVG V(vin_p)-V(out_si)
+.meas TRAN Ploss_si   AVG (V(vin_p)-V(out_si))*I(Iload_si)
+.meas TRAN Vdrop_sch  AVG V(vin_p)-V(out_sch)
+.meas TRAN Ploss_sch  AVG (V(vin_p)-V(out_sch))*I(Iload_sch)
+.meas TRAN Vdrop_mos  AVG V(vin_p)-V(out_mos)
+.meas TRAN Ploss_mos  AVG (V(vin_p)-V(out_mos))*I(Iload_mos)
+.meas TRAN Rds_eff_mohm PARAM 1000*Vdrop_mos/2.0
+.meas TRAN Vgs_12v    AVG V(gate_p)-V(out_mos)
+
+.meas TRAN Irev_si    AVG V(out_si_r)/6.0
+.meas TRAN Irev_sch   AVG V(out_sch_r)/6.0
+.meas TRAN Irev_mos   AVG V(out_mos_r)/6.0
+.meas TRAN Vrev_mos   AVG V(out_mos_r)
+
+.meas TRAN Vgs_24v_clamped AVG V(gate24)-V(out24)
+.meas TRAN I_zener_24v     AVG I(Dz24)
+.end

@@ -21,6 +21,7 @@ Open-source electronics learning packs, LTspice simulations, KiCad designs, visu
 | # | Project | Status | Included Files |
 | :-: | :--- | :---: | :--- |
 | **01** | [**LDO vs Buck Converter** (`12 V → 5 V @ 2 A`)](01-ldo-vs-buck/) | `CONCEPT` + `SIMULATED` | 3 visual diagrams, LTspice 26.1.1 `.cir` & `.log`, printable cheat sheet |
+| **02** | [**Diode vs. P-MOSFET** (Reverse Polarity + Zener Clamp)](02-diode-vs-pmosfet/) | `CONCEPT` + `SIMULATED` | 3 visual diagrams, LTspice 26.1.1 `.cir` & `.log`, printable cheat sheet |
 
 ## Shared Libraries
 - [`parts-library/`](parts-library/) — Custom KiCad symbols, footprints, and 3D STEP models for parts missing from stock libraries (`symbols/`, `footprints/`, `3dmodels/`, `INDEX.md`).
