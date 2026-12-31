@@ -1,0 +1,22 @@
+LTspice 26.1.1 for Windows
+Circuit: D:\reel\github-repo\01-ldo-vs-buck\ltspice\ldo_vs_buck_compare.cir
+Start Time: Thu Dec 31 12:37:38 2026
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 1.621 seconds.
+Total iterations: 40043
+
+Files loaded:
+D:\reel\github-repo\01-ldo-vs-buck\ltspice\ldo_vs_buck_compare.cir
+
+p_in_ldo: AVG(V(vin_ldo)*I(B_ldo_pass))=24 FROM 1e-05 TO 2e-05
+p_out_ldo: AVG(V(out_ldo_m)*I(Rload_ldo))=10 FROM 1e-05 TO 2e-05
+p_loss_ldo: P_in_ldo - P_out_ldo=14
+eff_ldo: 100*P_out_ldo/P_in_ldo=41.6666666667
+buck_vpp: PP(V(out_buck))=0.0299997329712 FROM 1e-05 TO 2e-05
+hyb_vpp: PP(V(out_hyb))=9.44137573242e-05 FROM 1e-05 TO 2e-05
+p_loss_hyb_ldo: AVG(V(vin_hyb)-V(hyb_sink))*I(B_hyb_loss)=2 FROM 1e-05 TO 2e-05

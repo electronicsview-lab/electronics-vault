@@ -1,0 +1,39 @@
+* Project 01 - LDO vs Buck vs Hybrid (12V -> 5V @ 2A, 10W load)
+* Purpose: Illustrative LTspice characterization (switching ripple + LDO power dissipation)
+* Status: SIMULATED ONLY (not bench-tested)
+
+* Common input rail
+Vin1 vin_ldo 0 12
+Vin2 vin_hyb 0 6.0
+
+* --- 1. Pure LDO Model (ideal regulated 5V pass element at 2A) ---
+* Real LDOs (e.g. LT3081/LM7805) drop (VIN - VOUT) across a pass transistor.
+B_ldo_pass vin_ldo out_ldo_m I=2.0
+Rload_ldo out_ldo_m 0 2.5
+
+* --- 2. Buck Converter Ripple Representation (12V->5V, 500kHz, ~30mVpp ripple) ---
+* Simplified voltage source + 500kHz ripple so netlist runs on any LTspice install.
+Vbuck out_buck 0 SINE(5.0 0.015 500k)
+Rload_buck out_buck 0 2.5
+
+* --- 3. Hybrid Post-Regulated Rail (6V Buck + 30mVpp ripple -> LDO 5V @ 2A) ---
+* Linear regulator attenuation model (~50dB PSRR @ 500kHz => ~316.2x reduction, illustrative)
+Vbuck6 buck6_in 0 SINE(6.0 0.015 500k)
+B_hyb_ldo out_hyb 0 V=5.0 + (V(buck6_in)-6.0)/316.2
+Rload_hyb out_hyb 0 2.5
+B_hyb_loss vin_hyb hyb_sink I=2.0
+Vhyb_sink hyb_sink 0 5.0
+
+* --- Transient simulation (5 cycles of 500kHz = 10us window) ---
+.tran 0 20u 10u 1n
+
+* --- Exact Measurements ---
+.meas TRAN P_in_ldo AVG V(vin_ldo)*I(B_ldo_pass)
+.meas TRAN P_out_ldo AVG V(out_ldo_m)*I(Rload_ldo)
+.meas TRAN P_loss_ldo PARAM P_in_ldo - P_out_ldo
+.meas TRAN Eff_ldo PARAM 100*P_out_ldo/P_in_ldo
+
+.meas TRAN Buck_Vpp PP V(out_buck)
+.meas TRAN Hyb_Vpp PP V(out_hyb)
+.meas TRAN P_loss_hyb_ldo AVG (V(vin_hyb)-V(hyb_sink))*I(B_hyb_loss)
+.end
