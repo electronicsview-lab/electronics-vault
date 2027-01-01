@@ -1,0 +1,56 @@
+* Project 03 - Why Every IC Needs a 100 nF Ceramic Capacitor
+* Real AC Impedance Sweep: 100 uF Electrolytic vs 100 nF Ceramic (0603) vs Parallel vs Long Trace
+* Status: SIMULATED ONLY (not bench-tested)
+
+* Common 1 A AC test current sources -> V(node) equals impedance |Z(f)| in Ohms directly!
+
+* --- 1. 100 uF Electrolytic (general-purpose radial: C=100u, ESR=0.25 Ohm, ESL=8nH) ---
+I_el 0 n_el AC 1
+R_el n_el el1 0.25
+L_el el1 el2 8n
+C_el el2 0 100u
+Rdc_el el2 0 100Meg
+
+* --- 2. 100 nF Ceramic X7R (0603 short vias: C=100n, ESR=0.03 Ohm, ESL=1.0nH) ---
+I_cer 0 n_cer AC 1
+R_cer n_cer c1 0.03
+L_cer c1 c2 1.0n
+C_cer c2 0 100n
+Rdc_cer c2 0 100Meg
+
+* --- 3. Parallel Combo (100 uF || 100 nF) - shows anti-resonance peak! ---
+I_par 0 n_par AC 1
+R_pel n_par pel1 0.25
+L_pel pel1 pel2 8n
+C_pel pel2 0 100u
+Rdc_pel pel2 0 100Meg
+R_pcer n_par pcer1 0.03
+L_pcer pcer1 pcer2 1.0n
+C_pcer pcer2 0 100n
+Rdc_pcer pcer2 0 100Meg
+
+* --- 4. 100 nF Ceramic Placed Far Away (+20 mm trace => ~20 nH extra inductance!) ---
+I_far 0 n_far AC 1
+R_far n_far f1 0.03
+L_far f1 f2 21n
+C_far f2 0 100n
+Rdc_far f2 0 100Meg
+
+* AC sweep: 100 points/decade from 100 Hz to 100 MHz
+.ac dec 100 100 100Meg
+
+* --- Exact Measurements (Ohms via mag(V)) ---
+.options meascplxfmt=polar
+.meas AC Z_el_1k     FIND mag(V(n_el))  AT 1k
+.meas AC Z_cer_1k    FIND mag(V(n_cer)) AT 1k
+.meas AC Z_el_100k   FIND mag(V(n_el))  AT 100k
+.meas AC Z_el_15M9   FIND mag(V(n_el))  AT 15.9Meg
+.meas AC Z_el_50M    FIND mag(V(n_el))  AT 50Meg
+.meas AC Z_cer_15M9  FIND mag(V(n_cer)) AT 15.9Meg
+.meas AC Z_cer_50M   FIND mag(V(n_cer)) AT 50Meg
+.meas AC Z_far_15M9  FIND mag(V(n_far)) AT 15.9Meg
+.meas AC Z_far_50M   FIND mag(V(n_far)) AT 50Meg
+.meas AC Z_par_max   MAX mag(V(n_par))  FROM 1Meg TO 15Meg
+.meas AC Z_par_1k    FIND mag(V(n_par)) AT 1k
+.meas AC Z_par_15M9  FIND mag(V(n_par)) AT 15.9Meg
+.end
